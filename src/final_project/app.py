@@ -6,18 +6,16 @@ from dotenv import find_dotenv, load_dotenv
 # from final_project import auth, db, sessions
 # from final_project._constants import SECRET_ENV_FILE
 # from final_project.sessions import login_required
-from flask import Flask, abort, render_template  #, g, json, request, Response, abort
+from flask import Flask, render_template  #, g, json, request, Response, abort
 
 from final_project.__constants import SECRET_ENV_FILE
 from final_project.auth import setup_auth
 from final_project.compiler import Compiler
 
-#from flask_restful import Resource, reqparse
-#from cs188_a3.__constants import PROJECT_ROOT
-#import os
-#from final_project.db import Database
-#from flask_bcrypt import Bcrypt
-#import datetime #for storing timestamps of messages and fronts
+# from flask_restful import Resource, reqparse
+# from final_project.db import Database
+# from flask_bcrypt import Bcrypt
+# import datetime #for storing timestamps of messages and fronts
 from final_project.db import setup_for_app
 from final_project.sessions import login_required, setup_sessions
 
