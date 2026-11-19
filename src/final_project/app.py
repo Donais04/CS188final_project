@@ -74,7 +74,8 @@ def loginScreen():
 def accountScreen():
     return render_template("accountScreen.html")
 
-
+def registerScreen():
+    return render_template("registerScreen.html")
 
 @login_required
 def account():
@@ -85,6 +86,7 @@ def setup_routes(app):
     app.route("/loginScreen")(loginScreen)
     app.route("/accountScreen")(accountScreen)
     app.route("/account")(account)
+    app.route("/registerScreen")(registerScreen)
 
 def run_app(debug: bool = True) -> None:
     app = create_app()

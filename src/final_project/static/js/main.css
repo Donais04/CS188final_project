@@ -323,7 +323,7 @@ text-align: center;
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding-top: 10px;
+
 }
 
 /* Table */
@@ -339,17 +339,21 @@ text-align: center;
 }
 
 .whiteBorder {
+
 background: white;
 padding: 3px;
+border-radius: 8px;
+
 }
 
 /* Column headers */
 .register-table th {
     
+    
     background: white;
 
 
-    padding: 8px;
+    padding: 6px;
     text-align: left;
 
 }
@@ -358,7 +362,6 @@ padding: 3px;
 .register-table td {
     border: 2px solid white;
     padding: 4px 8px;
-    height: 22px;
     box-sizing: border-box;
     font-size: 14px;
 }
