@@ -207,11 +207,23 @@ function resetModalForms(event) {
 	}
 }
 
+async function save() {
+	const reply = await postJson("/save", {});
+	if (reply === null || !reply.response.ok) {
+		alert("Save failed. Please try again.");
+		return;
+	}
+	alert("yippee.");
+	//window.location.href = "/";
+}
+
+
 // Connect our functions to the elements on the page.
 function attachEventListeners() {
 	// ?. means "only call addEventListener if the element exists". Every page
 	// includes this script, but a page might not have every form on it.
 	document.getElementById("registerForm")?.addEventListener("submit", submitRegisterForm);
+	document.getElementById("saveButt")?.addEventListener("click", save);
 	document.getElementById("loginForm")?.addEventListener("submit", submitLoginForm);
 	document.getElementById("logoutButton")?.addEventListener("click", logout);
 	document.getElementById("fullLogout")?.addEventListener("click", fullLogout);

@@ -22,7 +22,7 @@
     <div class = "space"></div>
     {% include "components/register_modal.html" %}
     {% include "components/login_modal.html" %}
-    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    
     {% if current_user %}
         <button type="loginButton" id="logoutButton" class="btn btn-outline-danger btn-sm">Log out</button>
     {% else %}

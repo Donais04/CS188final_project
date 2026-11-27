@@ -164,10 +164,32 @@ class fullLogout(Resource):
         clear_session_cookie(response)
         return response
 
+class Save(Resource):
+    def post(self):
+        session_id = verify_session_cookie(request.cookies.get("sessionID"))
+        if session_id is None:
+            response = make_response({"message": "Guest users cannot save files"}, 400)
+            return response
+        user = get_db().get_session_user(int(session_id))
+        if not user:
+            response = make_response({"message": "Error finding user, please try again"}, 400)
+            return response
+        files = get_db().get_files_by_user(user.userid) # type: ignore
+        fileName = request.form.get("saveAs")
+        fileContents = request.form.get("mips_code")
+        if fileName in files.file_name: # type: ignore
+            var = 1 #TODO
+        else:
+            get_db().create_file(fileName,user.userid,True) # type: ignore
+        response = make_response({"message": "Saved successfully"}, 200)
+        return response
+
+
 def setup_auth(app: Flask) -> None:
     """Register the authentication endpoints with the app. Should be called when first creating the flask app"""
     api = Api(app)
     api.add_resource(Register, "/register")
     api.add_resource(Login, "/login")
+    api.add_resource(Save, "/save") #Sorry for doing this here but I'm not sure how else
     api.add_resource(Logout, "/logout")
     api.add_resource(fullLogout, "/full-logout")
