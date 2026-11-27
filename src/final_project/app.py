@@ -7,6 +7,7 @@ from dotenv import find_dotenv, load_dotenv
 # from final_project._constants import SECRET_ENV_FILE
 # from final_project.sessions import login_required
 from flask import Flask, render_template, request  #, g, json, Response, abort
+from flask_restful import Api
 
 from final_project.__constants import SECRET_ENV_FILE
 from final_project.auth import setup_auth
@@ -75,6 +76,7 @@ def accountScreen():
     return render_template("accountScreen.html")
 
 
+
 @login_required
 def account():
     return render_template("account.html")
@@ -83,7 +85,7 @@ def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)
     app.route("/loginScreen")(loginScreen)
     app.route("/accountScreen")(accountScreen)
-    app.route("/account")(account)
+
 
 def run_app(debug: bool = True) -> None:
     app = create_app()

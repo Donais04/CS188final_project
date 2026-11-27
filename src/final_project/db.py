@@ -36,6 +36,7 @@ class Database:
             username TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
             displayname TEXT NOT NULL,
+            profilepic TEXT,
             last_login DATETIME
             )""")
             self.conn.execute("""
@@ -76,14 +77,14 @@ class Database:
         """Return the row for this user, or None if there is no such user."""
         with self.conn, closing(self.conn.cursor()) as cursor:
             return cursor.execute(
-                "SELECT id, password, displayname, last_login FROM Users WHERE username = ?",
+                "SELECT id, password, displayname, last_login FROM users WHERE username = ?",
                 (username,)
             ).fetchone()
 
     def username_exists(self, username: str) -> bool:
         """Return True if a user with this username is already in the database."""
         with self.conn as cursor:
-            returner = cursor.execute("SELECT 1 FROM Users WHERE username = ?", (username,)).fetchone()
+            returner = cursor.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone()
             #print("82",returner is not None)
             return returner is not None
 
@@ -91,10 +92,20 @@ class Database:
         """Update the last login time for the specified user."""
         with self.conn:
                 self.conn.execute(
-                "UPDATE Users SET last_login = ? WHERE username = ?",
+                "UPDATE users SET last_login = ? WHERE username = ?",
                 (datetime.datetime.now(), username)
             )
         self.conn.commit()
+
+    def set_profile_pic(self, link:str):
+            try:
+                with self.conn:
+                    self.conn.execute(
+                    "INSERT INTO users profilepic VALUES "+link
+                    )
+                return True
+            except sqlite3.IntegrityError:
+                return False
 
     def create_session(self, user_id: int) -> str:
         """Add a session for this user to the Sessions table and return its ID.
@@ -136,10 +147,10 @@ class Database:
             with self.conn:
                 user = self.conn.execute(
                 """
-                SELECT Users.id, Users.username, Users.displayname, Users.last_login,
+                SELECT users.id, users.username, users.displayname, users.last_login, users.profilepic,
                        Sessions.sessionid, Sessions.expiry
                 FROM Sessions
-                JOIN Users ON Users.id = Sessions.userid
+                JOIN users ON users.id = Sessions.userid
                 WHERE Sessions.sessionid = ?
                 """,
                 (session_id,),

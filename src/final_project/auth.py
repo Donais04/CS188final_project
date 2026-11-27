@@ -124,6 +124,21 @@ class Login(Resource):
         )
         set_session_cookie(response, session_id)
         return response
+
+class setPFP(Resource):
+    def post(self):
+        data = get_json_body()
+        
+        missing_field = find_missing_field(data, ("link",))
+        if missing_field is not None:
+            print("134")
+            return {"message": f"Missing required field: {missing_field}"}, 400
+
+        link = data["link"]
+        print(f"link: {link}")
+        if not get_db().set_profile_pic(link):
+            return {"message": "error"}, 401
+        return {"message": "good"}, 200
         
 
 class Logout(Resource):
@@ -151,8 +166,6 @@ class fullLogout(Resource):
 
 def setup_auth(app: Flask) -> None:
     """Register the authentication endpoints with the app. Should be called when first creating the flask app"""
-    # We create the Api object in here, instead of at the top of the file, so
-    # that nothing happens just because someone imported this module.
     api = Api(app)
     api.add_resource(Register, "/register")
     api.add_resource(Login, "/login")

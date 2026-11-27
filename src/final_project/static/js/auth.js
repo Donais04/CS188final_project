@@ -97,6 +97,7 @@ async function postJson(url, data) {
 
 // Runs when the register form is submitted.
 async function submitRegisterForm(event) {
+	console.log("submitRegEvent");
 	// Without this, the browser would submit the form itself and reload the page,
 	// and our code below would never get to send the request.
 	event.preventDefault();
@@ -154,7 +155,7 @@ async function submitLoginForm(event) {
 		alert("Login failed: " + reply.result.message);
 		return;
 	}
-	window.location.assign("account");
+	window.location.assign("accountScreen");
 
 	//alert(reply.result.message);
 	//hideModal("loginModal");
