@@ -210,11 +210,10 @@ function resetModalForms(event) {
 async function save() {
 	const reply = await postJson("/save?name="+document.getElementById("nameProgram").value+"&contents="+document.getElementById("mips_code").value.replace(/\n/g,";"), {});
 	if (reply === null || !reply.response.ok) {
-		alert("Save failed. Please try again.");
+		alert("Save failed: " + reply.result.message);
 		return;
 	}
 	alert("yippee.");
-	//window.location.href = "/";
 }
 
 
