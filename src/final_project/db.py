@@ -184,12 +184,20 @@ class Database:
         except sqlite3.Error:
             return False
 
-    def modify_file(self, file_id: int, new_contents: str):
+    def modify_file(self, user_id: int, file_name: str, new_contents: str):
         try:
+            file_id = -1
+            for i in self.get_files_by_user(user_id):
+                if i.file_name == file_name:
+                    file_id = i.file_id
+                    continue
+            if file_id == -1:
+                print("no files found")
+                return False
             with closing(self.conn.cursor()) as cursor:
                 cursor.execute(
-                    "UPDATE files SET contents = "+new_contents+", last_modified_at = CURRENT_TIMESTAMP WHERE file_id = ?",
-                    (file_id,)
+                    "UPDATE files SET contents = ?, last_modified_at = CURRENT_TIMESTAMP WHERE file_id = ?",
+                    (new_contents, file_id,)
                 )
             self.conn.commit()
             return True

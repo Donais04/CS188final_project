@@ -33,9 +33,12 @@ def create_app(dbName = "testing.db"):
 def index():
     try:
         id = request.args.get("file_id")
-        return render_template("mainScreen.html",code = get_db().get_file_by_id(int(id)).contents) # type: ignore
+        file = get_db().get_file_by_id(int(id))# type: ignore
+        code = file.contents.replace(";","\n")# type: ignore
+        name = file.file_name# type: ignore
     except:
-        var = 1
+        code = ""
+        name = ""
     compiler_obj = Compiler()
     program = request.form.get("mips_code")
     print(repr(program))
@@ -71,7 +74,7 @@ def index():
                             reg_gp = registers["$gp"].get_value(), reg_sp = registers["$sp"].get_value(),
                             reg_fp = registers["$fp"].get_value(), reg_ra = registers["$ra"].get_value(),
                             reg_pc = registers["$pc"].get_value(), reg_hi = registers["$hi"].get_value(),
-                            reg_lo = registers["$lo"].get_value(), code = ""
+                            reg_lo = registers["$lo"].get_value(), code = code, name=name
                             )
 
 def loginScreen():
