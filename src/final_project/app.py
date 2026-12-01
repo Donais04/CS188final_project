@@ -7,6 +7,7 @@ from dotenv import find_dotenv, load_dotenv
 # from final_project._constants import SECRET_ENV_FILE
 # from final_project.sessions import login_required
 from flask import Flask, render_template, request  #, g, json, Response, abort
+#from flask_restful import Api
 
 from final_project.__constants import SECRET_ENV_FILE
 from final_project.auth import setup_auth
@@ -15,7 +16,7 @@ from final_project.compiler import Compiler
 #from final_project.db import Database
 #from flask_bcrypt import Bcrypt
 #import datetime #for storing timestamps of messages and fronts
-from final_project.db import setup_for_app
+from final_project.db import setup_for_app, get_db
 from final_project.sessions import login_required, setup_sessions
 
 
@@ -30,6 +31,11 @@ def create_app(dbName = "testing.db"):
 
 
 def index():
+    try:
+        id = request.args.get("file_id")
+        return render_template("mainScreen.html",code = get_db().get_file_by_id(int(id)).contents) # type: ignore
+    except:
+        var = 1
     compiler_obj = Compiler()
     program = request.form.get("mips_code")
     print(repr(program))
@@ -65,7 +71,7 @@ def index():
                             reg_gp = registers["$gp"].get_value(), reg_sp = registers["$sp"].get_value(),
                             reg_fp = registers["$fp"].get_value(), reg_ra = registers["$ra"].get_value(),
                             reg_pc = registers["$pc"].get_value(), reg_hi = registers["$hi"].get_value(),
-                            reg_lo = registers["$lo"].get_value()
+                            reg_lo = registers["$lo"].get_value(), code = ""
                             )
 
 def loginScreen():
@@ -73,6 +79,7 @@ def loginScreen():
 
 def accountScreen():
     return render_template("accountScreen.html")
+
 
 
 @login_required
@@ -83,7 +90,7 @@ def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)
     app.route("/loginScreen")(loginScreen)
     app.route("/accountScreen")(accountScreen)
-    app.route("/account")(account)
+
 
 def run_app(debug: bool = True) -> None:
     app = create_app()

@@ -7,18 +7,32 @@
     <a href="{{ url_for('accountScreen') }}" class="profile-link">
 
         <div class="profile-icon">
+            {% if current_user.profilepic %}
+            <img src="current_user.profilepic" width="50" height="50">
+            {% else %}
             <i class="bi bi-person-circle"></i>
+            {% endif %}
         </div>
 
-        <span class="profile-name">NAME</span>
+        <span class="profile-name">{{ current_user.displayname }}</span>
         <span class="T">Projects</span>
 
     </a>
     </div>
     <div class = "space"></div>
-    <button class="loginButton">
+    {% include "components/register_modal.html" %}
+    {% include "components/login_modal.html" %}
+    
+    {% if current_user %}
+        <button type="loginButton" id="logoutButton" class="btn btn-outline-danger btn-sm">Log out</button>
+    {% else %}
+    <button class="loginButton" data-bs-toggle="modal" data-bs-target="#loginModal">
         Login
     </button>
+    <button class="loginButton" data-bs-toggle="modal" data-bs-target="#registerModal">
+        Register
+    </button>
+    {% endif %}
 
 
 

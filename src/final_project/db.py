@@ -1,10 +1,10 @@
 from contextlib import closing
 import datetime
 import sqlite3
-#import mssql_python
+import mssql_python
 from flask import Flask, g
 from .__constants import CONNECTION_STRING_VARIABLE, SESSION_LIFETIME_SECONDS
-#import os
+import os
 
 _DATABASE_NAME = "testing.db"
 
@@ -15,6 +15,9 @@ def connect(db_name):
 
 class Database:
     def __init__(self, db_name):
+        if type(db_name == mssql_python.Connection):
+            self.conn = db_name
+            return
         self.conn = connect(db_name)
         self.create_tables()
 
@@ -36,6 +39,7 @@ class Database:
             username TEXT NOT NULL UNIQUE,
             password TEXT NOT NULL,
             displayname TEXT NOT NULL,
+            profilepic TEXT,
             last_login DATETIME
             )""")
             self.conn.execute("""
@@ -44,7 +48,7 @@ class Database:
             file_name TEXT NOT NULL,
             creator_id INTEGER NOT NULL,
             contents TEXT,
-            public BOOLEAN NOT NULL DEFAULT 0,
+            isPublic INT NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             last_modified_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             )""")
@@ -68,22 +72,22 @@ class Database:
             return False
         
     def get_password(self, username: str) -> str | None:
-        with self.conn, closing(self.conn.cursor()) as cursor:
+        with closing(self.conn.cursor()) as cursor:
             row = cursor.execute("SELECT password FROM users WHERE username = ?",(username,)).fetchone()
             return row[0] if row is not None else None
 
     def get_login_info(self, username: str):
         """Return the row for this user, or None if there is no such user."""
-        with self.conn, closing(self.conn.cursor()) as cursor:
+        with closing(self.conn.cursor()) as cursor:
             return cursor.execute(
-                "SELECT id, password, displayname, last_login FROM Users WHERE username = ?",
+                "SELECT id, password, displayname, last_login FROM users WHERE username = ?",
                 (username,)
             ).fetchone()
 
     def username_exists(self, username: str) -> bool:
         """Return True if a user with this username is already in the database."""
-        with self.conn as cursor:
-            returner = cursor.execute("SELECT 1 FROM Users WHERE username = ?", (username,)).fetchone()
+        with closing(self.conn.cursor()) as cursor:
+            returner = cursor.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone()
             #print("82",returner is not None)
             return returner is not None
 
@@ -91,10 +95,20 @@ class Database:
         """Update the last login time for the specified user."""
         with self.conn:
                 self.conn.execute(
-                "UPDATE Users SET last_login = ? WHERE username = ?",
+                "UPDATE users SET last_login = ? WHERE username = ?",
                 (datetime.datetime.now(), username)
             )
         self.conn.commit()
+
+    def set_profile_pic(self, link:str):
+            try:
+                with self.conn:
+                    self.conn.execute(
+                    "INSERT INTO users profilepic VALUES "+link
+                    )
+                return True
+            except sqlite3.IntegrityError:
+                return False
 
     def create_session(self, user_id: int) -> str:
         """Add a session for this user to the Sessions table and return its ID.
@@ -102,8 +116,8 @@ class Database:
         The database generates the ID (the NEWID() default on the sessionid
         column), and OUTPUT INSERTED.sessionid hands it back to us.
         """
-        with self.conn:
-                self.conn.execute(
+        with closing(self.conn.cursor()) as cursor:
+                cursor.execute(
                 """
                 INSERT INTO Sessions (userid, expiry)
                 VALUES (?, ?)
@@ -120,33 +134,33 @@ class Database:
 
     def delete_session(self, session_id: int) -> None:
         """Remove a session from the Sessions table."""
-        with self.conn:
-                self.conn.execute("DELETE FROM Sessions WHERE sessionid = ?", (session_id,))
+        with closing(self.conn.cursor()) as cursor:
+                cursor.execute("DELETE FROM Sessions WHERE sessionid = ?", (session_id,))
         self.conn.commit()
 
     def delete_all_sessions(self, session_id: str) -> None:
         """Remove all sessions for the user associated with the given session ID."""
-        with self.conn:
-                self.conn.execute("DELETE FROM Sessions WHERE userid = (SELECT userid FROM Sessions WHERE sessionid = ?)", (session_id,))
+        with closing(self.conn.cursor()) as cursor:
+                cursor.execute("DELETE FROM Sessions WHERE userid = (SELECT userid FROM Sessions WHERE sessionid = ?)", (session_id,))
         self.conn.commit()
 
     def get_session_user(self, session_id: int):
         """Return the logged-in user's info for a session, or None if the session doesn't exist."""
         try:
-            with self.conn:
-                user = self.conn.execute(
+            with closing(self.conn.cursor()) as cursor:
+                user = cursor.execute(
                 """
-                SELECT Users.id, Users.username, Users.displayname, Users.last_login,
+                SELECT users.id, users.username, users.displayname, users.last_login, users.profilepic,
                        Sessions.sessionid, Sessions.expiry
                 FROM Sessions
-                JOIN Users ON Users.id = Sessions.userid
+                JOIN users ON users.id = Sessions.userid
                 WHERE Sessions.sessionid = ?
                 """,
                 (session_id,),
                 ).fetchone()
                 if not(user):
                     return None
-                if datetime.datetime.strptime(user['expiry'][:user['expiry'].rfind('.')], "%Y-%m-%d %H:%M:%S") < datetime.datetime.now():
+                if datetime.datetime.strptime(str(user['expiry'])[:str(user['expiry']).rfind('.')], "%Y-%m-%d %H:%M:%S") < datetime.datetime.now():
                     self.delete_session(session_id)
                     return None
                 return user
@@ -154,60 +168,62 @@ class Database:
             return None
     
     def get_user_id(self, username: str) -> int | None:
-        with self.conn, closing(self.conn.cursor()) as cursor:
+        with closing(self.conn.cursor()) as cursor:
             row = cursor.execute("SELECT id FROM users WHERE username = ?",(username,)).fetchone()
             return row[0] if row is not None else None
 
-    def create_file(self, file_name: str, creator_id: int, public: bool):
-        print("create file")
+    def create_file(self, file_name: str, creator_id: int, public: bool, contents: str):
         try:
-            with self.conn:
-                self.conn.execute(
-                    "INSERT INTO files (file_name, creator_id, public) VALUES (?, ?, ?)",
-                    (file_name, creator_id, public)
+            with closing(self.conn.cursor()) as cursor:
+                cursor.execute(
+                    "INSERT INTO files (file_name, creator_id, isPublic, contents) VALUES (?,?,?,?)",
+                    (file_name, creator_id, int(public), contents)
                 )
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
 
     def modify_file(self, file_id: int, new_contents: str):
         try:
-            with self.conn:
-                self.conn.execute(
-                    "UPDATE files SET contents = ?, last_modified_at = CURRENT_TIMESTAMP WHERE file_id = ?",
-                    (new_contents, file_id)
+            with closing(self.conn.cursor()) as cursor:
+                cursor.execute(
+                    "UPDATE files SET contents = "+new_contents+", last_modified_at = CURRENT_TIMESTAMP WHERE file_id = ?",
+                    (file_id,)
                 )
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
 
     def get_file_by_id(self, file_id: int):
-        with self.conn, closing(self.conn.cursor()) as cursor:
+        with closing(self.conn.cursor()) as cursor:
             row = cursor.execute("SELECT * FROM files WHERE file_id = ?", (file_id,)).fetchone()
             return row if row is not None else None
 
     def get_files_by_user(self, user_id: int):
-        with self.conn, closing(self.conn.cursor()) as cursor:
+        with closing(self.conn.cursor()) as cursor:
             rows = cursor.execute("SELECT * FROM files WHERE creator_id = ?", (user_id,)).fetchall()
-            return rows if rows is not None else []
+            return rows
 
     def delete_file(self, file_id: int):
         try:
-            with self.conn:
-                self.conn.execute("DELETE FROM files WHERE file_id = ?", (file_id,))
+            with closing(self.conn.cursor()) as cursor:
+                cursor.execute("DELETE FROM files WHERE file_id = ?", (file_id,))
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
 
     def get_public_files(self):
-        with self.conn, closing(self.conn.cursor()) as cursor:
-            rows = cursor.execute("SELECT * FROM files WHERE public = 1").fetchall()
-            return rows if rows is not None else []
+        with closing(self.conn.cursor()) as cursor:
+            rows = cursor.execute("SELECT * FROM files WHERE isPublic = 1").fetchall()
+            return rows
 
 def get_db() -> Database:
     """Return this request's Database, connecting on first use."""
     if "db" not in g:
-        g.db = Database(_DATABASE_NAME)#mssql_python.connect(os.environ[CONNECTION_STRING_VARIABLE]))
+        g.db = Database(mssql_python.connect(os.environ[CONNECTION_STRING_VARIABLE]))
     return g.db
 
 def close_db(exception: BaseException | None = None) -> None:

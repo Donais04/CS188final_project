@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +29,7 @@
 </head>
 
 <body>
+    
 
     <main>
         {% block content %}{% endblock %}
@@ -43,7 +43,7 @@
     ></script>
 
     <!-- Page-specific JavaScript -->
-    {% block scripts %}{% endblock %}
+    {% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}
 
 </body>
 </html>

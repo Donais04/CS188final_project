@@ -124,6 +124,21 @@ class Login(Resource):
         )
         set_session_cookie(response, session_id)
         return response
+
+class setPFP(Resource):
+    def post(self):
+        data = get_json_body()
+        
+        missing_field = find_missing_field(data, ("link",))
+        if missing_field is not None:
+            print("134")
+            return {"message": f"Missing required field: {missing_field}"}, 400
+
+        link = data["link"]
+        print(f"link: {link}")
+        if not get_db().set_profile_pic(link):
+            return {"message": "error"}, 401
+        return {"message": "good"}, 200
         
 
 class Logout(Resource):
@@ -149,12 +164,38 @@ class fullLogout(Resource):
         clear_session_cookie(response)
         return response
 
+class Save(Resource):
+    def post(self):
+        session_id = verify_session_cookie(request.cookies.get("sessionID"))
+        if session_id is None:
+            response = make_response({"message": "Guest users cannot save files"}, 400)
+            return response
+        user = get_db().get_session_user(int(session_id))
+        if not user:
+            response = make_response({"message": "Error finding user, please try again"}, 400)
+            return response
+        files = get_db().get_files_by_user(user.id) # type: ignore
+        otherNames = []
+        for i in files:
+            otherNames.append(i.file_name)
+        fileName = request.args.get("name")
+        fileContents = request.args.get("contents")
+        print(files)
+        if files and fileName in otherNames: # type: ignore
+            var = 1 #TODO
+        else:
+            if not(get_db().create_file(fileName,user.id,True,fileContents)): # type: ignore
+                response = make_response({"message": "Something happened"}, 400)
+                return response
+        response = make_response({"message": "Saved successfully"}, 200)
+        return response
+
+
 def setup_auth(app: Flask) -> None:
     """Register the authentication endpoints with the app. Should be called when first creating the flask app"""
-    # We create the Api object in here, instead of at the top of the file, so
-    # that nothing happens just because someone imported this module.
     api = Api(app)
     api.add_resource(Register, "/register")
     api.add_resource(Login, "/login")
+    api.add_resource(Save, "/save") #Sorry for doing this here but I'm not sure how else
     api.add_resource(Logout, "/logout")
     api.add_resource(fullLogout, "/full-logout")

@@ -1,9 +1,15 @@
 
 <div class="welcome-content">
 
-    <h1>Welcome {NAME}</h1>
+    <h1>Welcome {{ current_user.displayname }}</h1>
 
     <div class="headerButtons">
+        {% include "components/pfp_modal.html" %}
+        
+
+        <button class="changePFP" data-bs-toggle="modal" data-bs-target="#pfpModal">
+            Change Profile Picture
+        </button>
 
         <button class="changePassword">
             Change Password
@@ -16,3 +22,5 @@
     </div>
 
 </div>
+
+
