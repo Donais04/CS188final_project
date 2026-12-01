@@ -1,0 +1,614 @@
+.workspace {
+    display: grid;
+    grid-template-columns: 195px minmax(0, 1fr) 360px;
+    gap: 22px;
+    background: #E2E2E2;
+    padding: 25px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    align-items: stretch;
+}
+
+
+
+.sidebar {
+    border-radius: 6px;
+    border: .5px solid #000;
+    background: #fff;
+    padding: 20px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    flex: 1;
+}
+.profile-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    border-radius: 8px;
+border: 0.5px solid #000;
+background: rgba(255, 255, 255, 0.92);
+
+}
+
+
+.profile-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 15px 10px;
+
+    box-sizing: border-box;
+
+    text-decoration: none;
+    color: #222;
+    border: 1px solid transparent;
+    border-radius: 12px;
+}
+
+
+.profile-link:hover {
+    background: #f2f2f2;
+    border-color: #ccc;
+}
+
+.profile-icon {
+    width: 78px;
+    height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 48px;
+    color: #222;
+}
+
+.profile-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+}
+
+
+.changePassword {
+    width: 100%;
+    max-width: 160px;
+    height: 45px;
+    border-radius: 8px;
+    font-size: 400;
+    border: .5px solid #000;
+    background: white;
+    cursor: pointer;
+}
+.space{
+    padding:20px;
+}
+.space1{
+    padding-right:10px;
+
+
+}
+
+.nameProgram{
+    
+
+width: 50%;
+  height: 36.4px;
+
+    border-radius: 8px;
+
+    border: .5px solid #000;
+    background: white;
+    cursor: pointer;
+    
+
+}
+
+
+.loginButton{
+width: 100%;
+  height: 36.4px;
+
+    border-radius: 8px;
+
+    border: .5px solid #000;
+    background: white;
+    cursor: pointer;
+    
+
+}
+.ad-section {
+    background: #d8d8d8;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+
+    width: 100%;
+    min-height: 200px;
+    box-sizing: border-box;
+
+    margin-top: auto;
+    margin-bottom: 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+
+.sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.sidebarButton {
+    width: 100%;
+    height: 45px;
+
+    border-radius: 8px;
+    border: .5px solid #000;
+    background: rgba(255, 255, 255, .92);
+
+    cursor: pointer;
+}
+
+.sidebarButton:hover,
+.changePassword:hover {
+    background: #eaeaea;
+}
+
+
+.main-workspace {
+     border: .5px solid #000;
+    border-radius: 6px;
+    background: #B3B3B3;
+    padding: 15px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 700px;
+    box-sizing: border-box;
+}
+
+.editor-toolbar,
+
+
+.console-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.button {
+    border-radius: 8px;
+    width: 80px;
+    height: 28px;
+    border: 0.5px solid #000;
+    background: rgba(255, 255, 255, 0.92);
+
+
+}
+.sidebarButton{
+    width: 144.3px;
+    height: 36.4px;
+    border-radius: 8px;
+    border: 0.5px solid #000;
+    background: rgba(255, 255, 255, 0.92);
+
+}
+.accountButton{
+    width: 144.3px;
+    height: 36.4px;
+    border-radius: 8px;
+border: 0.5px solid #000;
+background: rgba(255, 255, 255, 0.92);
+
+
+}
+.toolBar{
+
+display: flex;
+align-items: center;
+
+
+}
+.bottomToolbar{
+
+display: flex;
+    justify-content: space-between;
+    align-items: center;
+padding-top: 15px;
+}
+.toolbar-left {
+    
+    display: flex;
+   margin-left: auto;
+    gap: 12px;
+}
+
+
+
+.code-editor {
+    flex: 1.2;
+    min-height: 250px;
+}
+
+.code-editor textarea {
+    width: 100%;
+    height: 100%;
+    resize: none;
+
+    box-sizing: border-box;
+    padding: 25px;
+
+    border: 1px solid #888;
+    border-radius: 6px;
+
+    font-family: monospace;
+    font-size: 16px;
+}
+
+/* Console */
+
+.output-console {
+    flex: 1;
+    min-height: 180px;
+
+    background: white;
+    border: 1px solid #888;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.output-console pre {
+    margin: 0;
+    font-family: monospace;
+    white-space: pre-wrap;
+}
+
+/* Registers */
+.registerBackground
+{
+    border: .5px solid #000;
+    border-radius: 14px;
+    
+    padding: 20;
+    background: #B3B3B3;
+
+}
+/* Register container */
+.cardRegister {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+/* Header */
+.registerCardHeader {
+width: 111px;
+height: 28px;
+border-radius: 8px;
+border: 0.5px solid #000;
+background: rgba(255, 255, 255, 0.92);
+text-align: center;
+
+}
+
+/* Table container */
+.card-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-top: 10px;
+}
+
+/* Table */
+.register-table {
+    
+    width: 100%;
+    height: 100%;
+    
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: white;
+    
+}
+
+.whiteBorder {
+background: white;
+padding: 3px;
+}
+
+/* Column headers */
+.register-table th {
+    
+    background: white;
+
+
+    padding: 8px;
+    text-align: left;
+
+}
+
+/* Individual cells */
+.register-table td {
+    border: 2px solid white;
+    padding: 4px 8px;
+    height: 22px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+/* Alternating rows */
+.register-table tbody tr:nth-child(odd) {
+    background: #d9d9d9;
+}
+
+.register-table tbody tr:nth-child(even) {
+    background: white;
+}
+
+/* Optional hover effect */
+.register-table tbody tr:hover {
+    outline: 1px solid #999;
+}
+
+
+
+
+
+
+/* Account Screen CSS */
+
+.accountWorkspace{
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    min-height: 100vh;
+    padding: 25px;
+    box-sizing: border-box;
+
+    background: #E2E2E2;
+}
+
+/* Welcome header */
+
+.welcome {
+    width: 100%;
+    min-height: 70px;
+
+    background: white;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.welcome-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 70px;
+    padding: 10px 30px;
+    gap: 20px;
+}
+
+.welcome-content h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 400;
+}
+
+/* Header */
+
+.headerButtons {
+    display: flex;
+    align-items: center;
+    gap: 70px;
+}
+
+
+.deleteAccount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 55px;
+    height: 55px;
+
+    border: none;
+    background: transparent;
+
+    font-size: 38px;
+    cursor: pointer;
+}
+
+.deleteAccount:hover {
+    color: #c62828;
+}
+
+
+
+.projects-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.projects-title {
+    font-size: 16px;
+    font-weight: 400;
+    margin: 0 0 0 8px;
+}
+
+
+
+.projectCards {
+    width: 100%;
+    min-height: 410px;
+
+    padding: 17px;
+    box-sizing: border-box;
+border-radius: 8px;
+border: 0.5px solid #000;
+
+    background: #B3B3B3;
+    border-radius: 6px;
+}
+
+
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px 40px;
+    align-items: center;
+}
+
+
+
+.project-card {
+    height: 96px;
+border-radius: 8px;
+border: 0.5px solid #000;
+
+    border-radius: 5px;
+    background: white;
+
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.project-card:hover {
+    background: #f2f2f2;
+    border-color: #555;
+}
+
+/* New project button */
+
+.new-project {
+    width: 66px;
+    height: 55px;
+
+    justify-self: center;
+
+    border-radius: 8px;
+border: 0.5px solid #000;
+
+    border-radius: 6px;
+    background: white;
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.new-project:hover {
+    background: #eee;
+}
+
+
+
+.adPlaceholder {
+    width: 100%;
+    min-height: 92px;
+
+    padding: 15px 30px;
+    box-sizing: border-box;
+
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: white;
+}
+
+.adPlaceholder p {
+    margin: 0;
+}
+
+
+@media (max-width: 900px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .headerButtons {
+        gap: 15px;
+    }
+
+    .welcome-content h1 {
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 500px) {
+    .account-page {
+        padding: 12px;
+    }
+
+    .welcome-content {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .headerButtons {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .projectCards {
+        min-height: auto;
+    }
+}
+
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    width: fit-content;
+    padding: 8px 14px;
+
+    color: #222;
+    text-decoration: none;
+    font-size: 15px;
+
+    border: 1px solid #999;
+    border-radius: 6px;
+    background: white;
+
+    transition: background 0.2s;
+}
+
+.back-button:hover {
+    background: #d4d4d4;
+    color: #000;
+}
