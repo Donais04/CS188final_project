@@ -174,13 +174,19 @@ class Save(Resource):
         if not user:
             response = make_response({"message": "Error finding user, please try again"}, 400)
             return response
-        files = get_db().get_files_by_user(user.userid) # type: ignore
-        fileName = request.form.get("saveAs")
-        fileContents = request.form.get("mips_code")
-        if fileName in files.file_name: # type: ignore
+        files = get_db().get_files_by_user(user.id) # type: ignore
+        otherNames = []
+        for i in files:
+            otherNames.append(i.file_name)
+        fileName = request.args.get("name")
+        fileContents = request.args.get("contents")
+        print(files)
+        if files and fileName in otherNames: # type: ignore
             var = 1 #TODO
         else:
-            get_db().create_file(fileName,user.userid,True) # type: ignore
+            if not(get_db().create_file(fileName,user.id,True,fileContents)): # type: ignore
+                response = make_response({"message": "Something happened"}, 400)
+                return response
         response = make_response({"message": "Saved successfully"}, 200)
         return response
 

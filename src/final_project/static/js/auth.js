@@ -208,7 +208,7 @@ function resetModalForms(event) {
 }
 
 async function save() {
-	const reply = await postJson("/save", {});
+	const reply = await postJson("/save?name="+document.getElementById("nameProgram").value+"&contents="+document.getElementById("mips_code").value, {});
 	if (reply === null || !reply.response.ok) {
 		alert("Save failed. Please try again.");
 		return;

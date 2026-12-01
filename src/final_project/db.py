@@ -48,7 +48,7 @@ class Database:
             file_name TEXT NOT NULL,
             creator_id INTEGER NOT NULL,
             contents TEXT,
-            public BOOLEAN NOT NULL DEFAULT 0,
+            isPublic INT NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             last_modified_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             )""")
@@ -135,7 +135,7 @@ class Database:
     def delete_session(self, session_id: int) -> None:
         """Remove a session from the Sessions table."""
         with closing(self.conn.cursor()) as cursor:
-                self.conn.execute("DELETE FROM Sessions WHERE sessionid = ?", (session_id,))
+                cursor.execute("DELETE FROM Sessions WHERE sessionid = ?", (session_id,))
         self.conn.commit()
 
     def delete_all_sessions(self, session_id: str) -> None:
@@ -172,14 +172,14 @@ class Database:
             row = cursor.execute("SELECT id FROM users WHERE username = ?",(username,)).fetchone()
             return row[0] if row is not None else None
 
-    def create_file(self, file_name: str, creator_id: int, public: bool):
-        print("create file")
+    def create_file(self, file_name: str, creator_id: int, public: bool, contents: str):
         try:
             with closing(self.conn.cursor()) as cursor:
                 cursor.execute(
-                    "INSERT INTO files (file_name, creator_id, public) VALUES (?, ?, ?)",
-                    (file_name, creator_id, public)
+                    "INSERT INTO files (file_name, creator_id, isPublic, contents) VALUES (?,?,?,?)",
+                    (file_name, creator_id, int(public), contents)
                 )
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
@@ -191,6 +191,7 @@ class Database:
                     "UPDATE files SET contents = "+new_contents+", last_modified_at = CURRENT_TIMESTAMP WHERE file_id = ?",
                     (file_id,)
                 )
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
@@ -203,20 +204,21 @@ class Database:
     def get_files_by_user(self, user_id: int):
         with closing(self.conn.cursor()) as cursor:
             rows = cursor.execute("SELECT * FROM files WHERE creator_id = ?", (user_id,)).fetchall()
-            return rows if rows is not None else []
+            return rows
 
     def delete_file(self, file_id: int):
         try:
             with closing(self.conn.cursor()) as cursor:
                 cursor.execute("DELETE FROM files WHERE file_id = ?", (file_id,))
+            self.conn.commit()
             return True
         except sqlite3.Error:
             return False
 
     def get_public_files(self):
         with closing(self.conn.cursor()) as cursor:
-            rows = cursor.execute("SELECT * FROM files WHERE public = 1").fetchall()
-            return rows if rows is not None else []
+            rows = cursor.execute("SELECT * FROM files WHERE isPublic = 1").fetchall()
+            return rows
 
 def get_db() -> Database:
     """Return this request's Database, connecting on first use."""
