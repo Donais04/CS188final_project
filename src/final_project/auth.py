@@ -182,7 +182,9 @@ class Save(Resource):
         fileContents = request.args.get("contents")
         print(files)
         if files and fileName in otherNames: # type: ignore
-            var = 1 #TODO
+            if not(get_db().modify_file(user.id,fileName,fileContents)): # type: ignore
+                response = make_response({"message": "Something happened"}, 400)
+                return response
         else:
             if not(get_db().create_file(fileName,user.id,True,fileContents)): # type: ignore
                 response = make_response({"message": "Something happened"}, 400)

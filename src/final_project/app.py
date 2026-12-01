@@ -33,7 +33,8 @@ def create_app(dbName = "testing.db"):
 def index():
     try:
         id = request.args.get("file_id")
-        return render_template("mainScreen.html",code = get_db().get_file_by_id(int(id)).contents) # type: ignore
+        file = get_db().get_file_by_id(int(id))# type: ignore
+        return render_template("mainScreen.html",code = file.contents.replace(";","\n"), name = file.file_name) #type: ignore
     except:
         var = 1
     compiler_obj = Compiler()
