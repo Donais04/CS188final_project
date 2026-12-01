@@ -1,3 +1,8 @@
+@font-face {
+    font-family: 'Comic_Sans';
+    src: url("../Ldfcomicsans.ttf");
+}
+
 .workspace {
     display: grid;
     grid-template-columns: 195px minmax(0, 1fr) 360px;
@@ -131,6 +136,8 @@ width: 100%;
     background: #d8d8d8;
     border: 1px solid #bbb;
     border-radius: 6px;
+    transform: scale(1);
+    transition: transform 0.3s ease;
 
     width: 100%;
     min-height: 200px;
@@ -144,6 +151,14 @@ width: 100%;
     align-items: center;
     justify-content: center;
     text-align: center;
+}
+
+.ad-section:hover {
+    transform: scale(1.2);
+}
+
+.joke {
+    font-family: 'Comic_Sans';
 }
 
 
