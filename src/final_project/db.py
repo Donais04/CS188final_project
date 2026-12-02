@@ -70,6 +70,26 @@ class Database:
             return True
         except sqlite3.IntegrityError:
             return False
+
+    def remove_user(self, user_id: int):
+        try:
+            with self.conn:
+                self.conn.execute(
+                "DELETE FROM users WHERE id = ?",
+                (user_id,)
+                )
+                self.conn.execute(
+                "DELETE FROM files WHERE creator_id = ?",
+                (user_id,)
+                )
+                self.conn.execute(
+                "DELETE FROM sessions WHERE userid = ?",
+                (user_id,)
+                )
+            #self.update_last_login(username)
+            return True
+        except sqlite3.IntegrityError:
+            return False
         
     def get_password(self, username: str) -> str | None:
         with closing(self.conn.cursor()) as cursor:

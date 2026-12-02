@@ -7,17 +7,19 @@
         {% include "components/pfp_modal.html" %}
         
 
-        <button class="changePFP" data-bs-toggle="modal" data-bs-target="#pfpModal">
+        <!--<button class="changePFP" data-bs-toggle="modal" data-bs-target="#pfpModal">
             Change Profile Picture
-        </button>
+        </button>-->
 
         <button class="changePassword">
             Change Password
         </button>
 
-        <button class="deleteAccount" title="Delete Account">
+        <button id="deleteButton" class="deleteAccount" title="Delete Account">
             <i class="bi bi-trash3-fill"></i>
         </button>
+
+        <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 
     </div>
 
