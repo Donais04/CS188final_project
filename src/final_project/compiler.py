@@ -62,15 +62,18 @@ class Compiler:
         # https://www.dsi.unive.it/~gasparetto/materials/MIPS_Instruction_Set.pdf
         instruction_dictionary = {
             "add": self.instr_add, "sub": self.instr_sub, "addi": self.instr_addi, "mul": self.instr_mul, "mult": self.instr_mult, "div": self.instr_div,
-            "and": self.instr_and, "or": self.instr_or, "andi": self.instr_andi, "ori": self.instr_ori, "sll": self.instr_sll, "srl": self.instr_srl,
-            "li": self.instr_li, "mfhi": self.instr_mfhi, "mflo": self.instr_mflo, "move": self.instr_move, "j": self.instr_j, "beq": self.instr_beq,
-            "bne": self.instr_bne
+            "and": self.instr_and, "or": self.instr_or, "andi": self.instr_andi, "ori": self.instr_ori, "xor": self.instr_xor, "sll": self.instr_sll,
+            "srl": self.instr_srl, "li": self.instr_li, "mfhi": self.instr_mfhi, "mflo": self.instr_mflo, "move": self.instr_move, "j": self.instr_j,
+            "beq": self.instr_beq, "bne": self.instr_bne
         }
 
         while self.registers["$pc"].get_value() < len(program_list):
             args = program_list[self.registers["$pc"].get_value()].copy()
             args.pop(0)
-            jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
+            try:
+                jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
+            except KeyError:
+                raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Unknown instruction '{program_list[self.registers["$pc"].get_value()][0]}'", 400)
             self.set_register("$pc", self.registers["$pc"].get_value() + jump)
 
 
@@ -82,10 +85,10 @@ class Compiler:
             args[2] = addend register 2 judgement day
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'add' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'add' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'add' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'add' expected a register but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
@@ -101,10 +104,10 @@ class Compiler:
             (minuend - subtrahend = difference)
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'sub' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'sub' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'sub' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'sub' expected a register but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
@@ -120,13 +123,13 @@ class Compiler:
             args[2] = addend immediate
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'addi' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'addi' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'addi' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'addi' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'addi' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'addi' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         self.set_register(args[0], register_1 + args[2])
@@ -140,10 +143,10 @@ class Compiler:
             args[2] = factor register 2 electric boogaloo
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'mul' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mul' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'mul' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mul' expected a register but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
@@ -158,10 +161,10 @@ class Compiler:
             upper 32 bits stored in special register hi, lower 32 bits in lo
         """
         if len(args) != 2:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'mult' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mult' expects 2 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'mult' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mult' expected a register but received something else", 400)
         
         MASK = 0xFFFFFFFF # ChatGPT taught me how bitmasks work
 
@@ -189,10 +192,10 @@ class Compiler:
             quotient stored in special register lo, remainder in hi
         """
         if len(args) != 2:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'div' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'div' expects 2 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'div' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'div' expected a register but received something else", 400)
         
         MASK = 0xFFFFFFFF # ChatGPT taught me how bitmasks work
         
@@ -225,10 +228,10 @@ class Compiler:
             args[2] = operand register squared
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'and' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'and' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'and' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'and' expected a register but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
@@ -244,10 +247,10 @@ class Compiler:
             args[2] = operand register 2 (I'm running out of sequel jokes)
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'or' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'or' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'or' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'or' expected a register but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
@@ -263,13 +266,13 @@ class Compiler:
             args[2] = operand immediate
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'andi' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'andi' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'andi' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'andi' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'andi' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'andi' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
@@ -284,16 +287,35 @@ class Compiler:
             args[2] = operand immediate
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'ori' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ori' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'ori' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ori' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'ori' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ori' expected an integer but received something else", 400)
         register_1 = self.registers[args[1]].get_value()
 
         self.set_register(args[0], register_1 | args[2])
+        return 1
+
+    def instr_xor(self, args: list) -> int:
+        """
+            bitwise xor
+            args[0] = destination register
+            args[1] = operand register
+            args[2] = operand register 2 (I'm running out of sequel jokes)
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'or' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers or args[2] not in self.registers:
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'or' expected a register but received something else", 400)
+        
+        register_1 = self.registers[args[1]].get_value()
+        register_2 = self.registers[args[2]].get_value()
+
+        self.set_register(args[0], register_1 ^ register_2)
         return 1
 
     def instr_sll(self, args: list) -> int:
@@ -304,13 +326,13 @@ class Compiler:
             args[2] = constant number of bits to shift by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'sll' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'sll' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'sll' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'sll' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'sll' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'sll' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
@@ -325,13 +347,13 @@ class Compiler:
             args[2] = constant number of bits to shift by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'srl' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'srl' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'srl' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'srl' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'srl' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'srl' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
@@ -345,13 +367,13 @@ class Compiler:
             args[1] = immediate value
         """
         if len(args) != 2:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'li' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'li' expects 2 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'li' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'li' expected a register but received something else", 400)
 
         if not isInt(args[1]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'li' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'li' expected an integer but received something else", 400)
         
         self.set_register(args[0], args[1])
         return 1
@@ -362,10 +384,10 @@ class Compiler:
             args[0] = destination register
         """
         if len(args) != 1:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'mfhi' expects 1 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mfhi' expects 1 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'mfhi' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mfhi' expected a register but received something else", 400)
 
         register_hi = self.registers["$hi"].get_value()
         self.set_register(args[0], register_hi)
@@ -377,10 +399,10 @@ class Compiler:
             args[0] = destination register
         """
         if len(args) != 1:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'mflo' expects 1 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mflo' expects 1 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'mflo' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'mflo' expected a register but received something else", 400)
 
         register_lo = self.registers["$lo"].get_value()
         self.set_register(args[0], register_lo)
@@ -393,26 +415,46 @@ class Compiler:
             args[1] = target register
         """
         if len(args) != 2:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'move' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'move' expects 2 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'move' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'move' expected a register but received something else", 400)
 
         self.set_register(args[0], args[1])
         return 1
 
     def instr_j(self, args: list) -> int:
         """
-            change program counter to jump
+            jump
             args[0] = amount of lines to jump by
         """
         if len(args) != 1:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'j' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'j' expects 1 arguments, received {len(args)}", 400)
 
         if not isInt(args[0]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'j' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'j' expected an integer but received something else", 400)
         
         jump = args[0]
+        program_counter = self.registers["$pc"].get_value()
+
+        if program_counter + jump < 0:
+            jump = 0
+            self.set_register("$pc", -1)
+
+        return jump + 1
+    
+    def instr_jr(self, args: list) -> int:
+        """
+            jump by amount in a register
+            args[0] = register containing amount of lines to jump by
+        """
+        if len(args) != 1:
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'jr' expects 1 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers:
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'jr' expected a register but received something else", 400)
+        
+        jump = self.registers[args[0]].get_value()
         program_counter = self.registers["$pc"].get_value()
 
         if program_counter + jump < 0:
@@ -429,13 +471,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'beq' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'beq' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'beq' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'beq' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'beq' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'beq' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
@@ -461,13 +503,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'bne' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bne' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'bne' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bne' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'bne' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bne' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
@@ -493,13 +535,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'bgt' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bgt' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'bgt' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bgt' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'bgt' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bgt' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
@@ -525,13 +567,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'bge' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bge' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'bge' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bge' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'bge' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'bge' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
@@ -557,13 +599,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'blt' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'blt' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'blt' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'blt' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'blt' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'blt' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
@@ -589,13 +631,13 @@ class Compiler:
             args[2] = amount of lines to jump by
         """
         if len(args) != 3:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'ble' expects 3 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ble' expects 3 arguments, received {len(args)}", 400)
 
         if args[0] not in self.registers or args[1] not in self.registers:
-            raise MipsSyntaxError("Syntax Error: Instruction 'ble' expected a register but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ble' expected a register but received something else", 400)
 
         if not isInt(args[2]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'ble' expected an integer but received something else", 400)
+            raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Instruction 'ble' expected an integer but received something else", 400)
 
         register_1 = self.registers[args[0]].get_value()
         register_2 = self.registers[args[1]].get_value()
