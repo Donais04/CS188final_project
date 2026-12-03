@@ -279,6 +279,34 @@ padding-top: 15px;
     font-size: 16px;
 }
 
+.ad-section {
+    position: relative;
+}
+
+.dismiss-ad {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+
+    width: 25px;
+    height: 25px;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    font-size: 22px;
+    color: #555;
+    cursor: pointer;
+}
+
+.dismiss-ad:hover {
+    background: #c4c4c4;
+    color: black;
+}
+
+
+
 /* Console */
 
 .output-console {
@@ -565,48 +593,6 @@ border: 0.5px solid #000;
 .adPlaceholder p {
     margin: 0;
 }
-
-
-@media (max-width: 900px) {
-    .projects-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-    }
-
-    .headerButtons {
-        gap: 15px;
-    }
-
-    .welcome-content h1 {
-        font-size: 26px;
-    }
-}
-
-@media (max-width: 500px) {
-    .account-page {
-        padding: 12px;
-    }
-
-    .welcome-content {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 15px;
-    }
-
-    .headerButtons {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .projects-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .projectCards {
-        min-height: auto;
-    }
-}
-
 
 .back-button {
     display: inline-flex;

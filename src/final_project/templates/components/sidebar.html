@@ -36,9 +36,13 @@
 
 
 
-
-    <section class="ad-section" onclick="document.getElementById('q').style = 'display: none;';document.getElementById('a').style = 'display: block;';">
-        <p id="q" class="joke">{{ joke['q'] }}</p>
+    
+    <section class="ad-section" 
+        onclick="document.getElementById('q').style = 'display: none;';document.getElementById('a').style = 'display: block;';">
+      
+        <button type="button" class="dismiss-ad" aria-label="Dismiss ad"></button>
+    
+    <p id="q" class="joke">{{ joke['q'] }}</p>
         <p id="a" class="joke" style="display: none;">{{ joke['a'] }}</p>
     </section>
     
