@@ -18,6 +18,7 @@ from final_project.compiler import Compiler
 #import datetime #for storing timestamps of messages and fronts
 from final_project.db import setup_for_app, get_db
 from final_project.sessions import login_required, setup_sessions
+from final_project.customSyntaxError import MipsSyntaxError
 
 
 def create_app(dbName = "testing.db"):
@@ -51,14 +52,17 @@ def index():
     # program = "li $t0 10\nli $t1 12\nori $t2 $t0 15"
     # program = "li $t0 10\nsll $t1 $t0 1\nsrl $t2 $t0 1"
 
+    output = "No output yet..."
+
     if program:
-        #compiler_obj.print_registers()
-        compiler_obj.compile(program)
-        #compiler_obj.print_registers()
+        try:
+            compiler_obj.compile(program)
+        except MipsSyntaxError as e:
+            output = e.message
 
     registers = compiler_obj.get_registers()
 
-    return render_template("mainScreen.html", 
+    return render_template("mainScreen.html", output = output,
                             reg_zero = registers["$zero"].get_value(), reg_at = registers["$at"].get_value(),
                             reg_v0 = registers["$v0"].get_value(), reg_v1 = registers["$v1"].get_value(),
                             reg_a0 = registers["$a0"].get_value(), reg_a1 = registers["$a1"].get_value(),
