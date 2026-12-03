@@ -70,7 +70,10 @@ class Compiler:
         while self.registers["$pc"].get_value() < len(program_list):
             args = program_list[self.registers["$pc"].get_value()].copy()
             args.pop(0)
-            jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
+            try:
+                jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
+            except KeyError:
+                raise MipsSyntaxError(f"Unknown instruction '{program_list[self.registers["$pc"].get_value()][0]}'", 400)
             self.set_register("$pc", self.registers["$pc"].get_value() + jump)
 
 
@@ -403,14 +406,14 @@ class Compiler:
 
     def instr_j(self, args: list) -> int:
         """
-            change program counter to jump
+            jump
             args[0] = amount of lines to jump by
         """
         if len(args) != 1:
-            raise MipsSyntaxError(f"Syntax Error: Instruction 'j' expects 2 arguments, received {len(args)}", 400)
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'j' expects 1 arguments, received {len(args)}", 400)
 
         if not isInt(args[0]):
-            raise MipsSyntaxError("Syntax Error: Instruction 'j' expected a register but received something else", 400)
+            raise MipsSyntaxError("Syntax Error: Instruction 'j' expected an integer but received something else", 400)
         
         jump = args[0]
         program_counter = self.registers["$pc"].get_value()
@@ -420,6 +423,26 @@ class Compiler:
             self.set_register("$pc", -1)
 
         return jump + 1
+    
+    def instr_jr(self, args: list) -> int:
+                """
+                    jump by amount in a register
+                    args[0] = register containing amount of lines to jump by
+                """
+                if len(args) != 1:
+                    raise MipsSyntaxError(f"Syntax Error: Instruction 'jr' expects 1 arguments, received {len(args)}", 400)
+        
+                if args[0] not in self.registers:
+                    raise MipsSyntaxError("Syntax Error: Instruction 'jr' expected a register but received something else", 400)
+                
+                jump = self.registers[args[0]].get_value()
+                program_counter = self.registers["$pc"].get_value()
+        
+                if program_counter + jump < 0:
+                    jump = 0
+                    self.set_register("$pc", -1)
+        
+                return jump + 1
 
     def instr_beq(self, args: list) -> int:
         """
