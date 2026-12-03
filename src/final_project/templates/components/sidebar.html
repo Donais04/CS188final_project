@@ -7,15 +7,15 @@
     <a href="{{ url_for('accountScreen') }}" class="profile-link">
 
         <div class="profile-icon">
-            {% if current_user.profilepic %}
-            <img src="current_user.profilepic" width="50" height="50">
-            {% else %}
             <i class="bi bi-person-circle"></i>
-            {% endif %}
         </div>
 
+        {% if current_user %}
         <span class="profile-name">{{ current_user.displayname }}</span>
         <span class="T">Projects</span>
+        {% else %}
+        <span class="profile-name">Guest</span>
+        {% endif %}
 
     </a>
     </div>

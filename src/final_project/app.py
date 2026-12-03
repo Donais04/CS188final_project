@@ -42,7 +42,9 @@ def index():
         name = ""
     compiler_obj = Compiler()
     program = request.form.get("mips_code")
-    print(repr(program))
+    if program:
+        code = program
+    #print(repr(program))
     # sample programs
     # program = "li $t0 10\nli $t1 5\nmul $t2 $t0 $t1\nmult $t0 $t1"
     # program = "li $t0 4294967295\nli $t1 2\nmult $t0 $t1"
@@ -84,14 +86,13 @@ def index():
 def loginScreen():
     return render_template("loginScreen.html")
 
-def accountScreen():
-    return render_template("accountScreen.html")
+
 
 
 
 @login_required
-def account():
-    return render_template("account.html")
+def accountScreen():
+    return render_template("accountScreen.html")
 
 def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)

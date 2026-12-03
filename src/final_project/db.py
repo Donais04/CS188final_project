@@ -61,10 +61,30 @@ class Database:
 
     def add_user(self, username, hashed_pwd, displayname):
         try:
-            with self.conn:
-                self.conn.execute(
+            with closing(self.conn.cursor()) as cursor:
+                cursor.execute(
                 "INSERT INTO users (username, password, displayname) VALUES (?, ?, ?)",
                 (username, hashed_pwd, displayname)
+                )
+            #self.update_last_login(username)
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+    def remove_user(self, user_id: int):
+        try:
+            with closing(self.conn.cursor()) as cursor:
+                cursor.execute(
+                "DELETE FROM users WHERE id = ?",
+                (user_id,)
+                )
+                cursor.execute(
+                "DELETE FROM files WHERE creator_id = ?",
+                (user_id,)
+                )
+                cursor.execute(
+                "DELETE FROM sessions WHERE userid = ?",
+                (user_id,)
                 )
             #self.update_last_login(username)
             return True
@@ -88,7 +108,6 @@ class Database:
         """Return True if a user with this username is already in the database."""
         with closing(self.conn.cursor()) as cursor:
             returner = cursor.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone()
-            #print("82",returner is not None)
             return returner is not None
 
     def update_last_login(self, username: str) -> None:
@@ -128,7 +147,6 @@ class Database:
                 )
                 )
                 session_id = str(self.conn.execute("SELECT sessionid FROM sessions WHERE userid = ?", (user_id,)).fetchall()[-1][0])
-                print("115",str(self.conn.execute("SELECT * FROM sessions WHERE userid = ?", (user_id,)).fetchall()[-1]['userid']))
         self.conn.commit()
         return session_id
 
@@ -176,8 +194,8 @@ class Database:
         try:
             with closing(self.conn.cursor()) as cursor:
                 cursor.execute(
-                    "INSERT INTO files (file_name, creator_id, isPublic, contents) VALUES (?,?,?,?)",
-                    (file_name, creator_id, int(public), contents)
+                    "INSERT INTO files (file_name, creator_id, isPublic, contents) VALUES ('"+file_name+"',?,?,?)",
+                    (creator_id, int(public), contents)
                 )
             self.conn.commit()
             return True
@@ -192,7 +210,6 @@ class Database:
                     file_id = i.file_id
                     continue
             if file_id == -1:
-                print("no files found")
                 return False
             with closing(self.conn.cursor()) as cursor:
                 cursor.execute(

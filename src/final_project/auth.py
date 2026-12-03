@@ -95,11 +95,15 @@ class Register(Resource):
         if not db.add_user(username, hashed_password, display_name):
             return {"message": "Username already exists"}, 400
 
-        return {"message": "User created successfully", "displayName": display_name}, 201
+        id = db.get_login_info(username)["id"]
+        session_id = db.create_session(id)
+        response = make_response({"message": "User created successfully", "displayName": display_name}, 201)
+        set_session_cookie(response, session_id)
+
+        return response
 
 class Login(Resource):
     def post(self):
-        print("got here")
         data = get_json_body()
         
         missing_field = find_missing_field(data, ("username", "password"))
@@ -108,9 +112,7 @@ class Login(Resource):
 
         username = data["username"]
         password = data["password"]
-        print(f"username: {username}, password: {password}")
         login_info = get_db().get_login_info(username)
-        print(f"login_info: {login_info}")
         if not login_info or not check_password_hash(login_info["password"], password):
             return {"message": BAD_LOGIN_MESSAGE}, 401
         #get_db().update_last_login(username)
@@ -125,17 +127,26 @@ class Login(Resource):
         set_session_cookie(response, session_id)
         return response
 
+class DeleteUser(Resource):
+    def post(self):
+        session_id = verify_session_cookie(request.cookies.get("sessionID"))
+        if session_id is not None:
+            user_id = get_db().get_session_user(int(session_id)).id #type: ignore
+            if not(get_db().remove_user(user_id)):
+                return {"message": "failed to delete user"}, 400
+            return {"message": "user deleted"}, 200
+        return {"message": "no session found"}, 400
+
+
 class setPFP(Resource):
     def post(self):
         data = get_json_body()
         
         missing_field = find_missing_field(data, ("link",))
         if missing_field is not None:
-            print("134")
             return {"message": f"Missing required field: {missing_field}"}, 400
 
         link = data["link"]
-        print(f"link: {link}")
         if not get_db().set_profile_pic(link):
             return {"message": "error"}, 401
         return {"message": "good"}, 200
@@ -180,7 +191,6 @@ class Save(Resource):
             otherNames.append(i.file_name)
         fileName = request.args.get("name")
         fileContents = request.args.get("contents")
-        print(files)
         if files and fileName in otherNames: # type: ignore
             if not(get_db().modify_file(user.id,fileName,fileContents)): # type: ignore
                 response = make_response({"message": "Something happened"}, 400)
@@ -201,3 +211,4 @@ def setup_auth(app: Flask) -> None:
     api.add_resource(Save, "/save") #Sorry for doing this here but I'm not sure how else
     api.add_resource(Logout, "/logout")
     api.add_resource(fullLogout, "/full-logout")
+    api.add_resource(DeleteUser, "/delete-user")

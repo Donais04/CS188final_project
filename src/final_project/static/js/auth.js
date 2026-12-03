@@ -135,6 +135,7 @@ async function submitRegisterForm(event) {
 
 	alert("Registration successful! Welcome, " + reply.result.displayName);
 	hideModal("registerModal");
+	window.location.assign("/");
 }
 
 
@@ -155,7 +156,7 @@ async function submitLoginForm(event) {
 		alert("Login failed: " + reply.result.message);
 		return;
 	}
-	window.location.assign("accountScreen");
+	window.location.assign("/");
 
 	//alert(reply.result.message);
 	//hideModal("loginModal");
@@ -216,6 +217,15 @@ async function save() {
 	alert("yippee.");
 }
 
+async function delete_user() {
+	const reply = await postJson("/delete-user", {});
+	if (reply === null || !reply.response.ok) {
+		alert("Delete user failed: " + reply.result.message);
+		return;
+	}
+	window.location.href = "/";
+}
+
 
 // Connect our functions to the elements on the page.
 function attachEventListeners() {
@@ -226,6 +236,7 @@ function attachEventListeners() {
 	document.getElementById("loginForm")?.addEventListener("submit", submitLoginForm);
 	document.getElementById("logoutButton")?.addEventListener("click", logout);
 	document.getElementById("fullLogout")?.addEventListener("click", fullLogout);
+	document.getElementById("deleteButton")?.addEventListener("click", delete_user);
 
 	for (const input of document.querySelectorAll("input")) {
 		input.addEventListener("input", clearValidation);
