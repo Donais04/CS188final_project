@@ -63,15 +63,18 @@ class Compiler:
         instruction_dictionary = {
             "add": self.instr_add, "sub": self.instr_sub, "addi": self.instr_addi, "mul": self.instr_mul, "mult": self.instr_mult, "div": self.instr_div,
             "and": self.instr_and, "or": self.instr_or, "andi": self.instr_andi, "ori": self.instr_ori, "sll": self.instr_sll, "srl": self.instr_srl,
-            "li": self.instr_li, "mfhi": self.instr_mfhi, "mflo": self.instr_mflo, "move": self.instr_move
+            "li": self.instr_li, "mfhi": self.instr_mfhi, "mflo": self.instr_mflo, "move": self.instr_move, "j": self.instr_j, "beq": self.instr_beq,
+            "bne": self.instr_bne
         }
 
-        for i in range(len(program_list)):
-            args = program_list[i].copy()
+        while self.registers["$pc"].get_value() < len(program_list):
+            args = program_list[self.registers["$pc"].get_value()].copy()
             args.pop(0)
-            instruction_dictionary[program_list[i][0]](args)
+            jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
+            self.set_register("$pc", self.registers["$pc"].get_value() + jump)
 
-    def instr_add(self, args: list) -> None:
+
+    def instr_add(self, args: list) -> int:
         """
             adds registers
             args[0] = destination register
@@ -87,8 +90,9 @@ class Compiler:
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
         self.set_register(args[0], register_1 + register_2)
+        return 1
 
-    def instr_sub(self, args: list) -> None:
+    def instr_sub(self, args: list) -> int:
         """
             subtracts registers
             args[0] = destination register
@@ -105,8 +109,10 @@ class Compiler:
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
         self.set_register(args[0], register_1 - register_2)
+        return 1
 
-    def instr_addi(self, args: list) -> None:
+
+    def instr_addi(self, args: list) -> int:
         """
             add immediate
             args[0] = destination register
@@ -124,8 +130,9 @@ class Compiler:
         
         register_1 = self.registers[args[1]].get_value()
         self.set_register(args[0], register_1 + args[2])
+        return 1
 
-    def instr_mul(self, args: list) -> None:
+    def instr_mul(self, args: list) -> int:
         """
             multiply without overflow
             args[0] = destination register
@@ -141,8 +148,9 @@ class Compiler:
         register_1 = self.registers[args[1]].get_value()
         register_2 = self.registers[args[2]].get_value()
         self.set_register(args[0], register_1 * register_2)
+        return 1
 
-    def instr_mult(self, args: list) -> None:
+    def instr_mult(self, args: list) -> int:
         """
             multiply
             args[0] = factor register Sr.
@@ -171,8 +179,9 @@ class Compiler:
 
         self.set_register("$lo", (product & MASK))
         self.set_register("$hi", ((product >> 32) & MASK))
+        return 1
 
-    def instr_div(self, args: list) -> None:
+    def instr_div(self, args: list) -> int:
         """
             divide
             args[0] = dividend register
@@ -206,8 +215,9 @@ class Compiler:
 
         self.set_register("$lo", (quotient & MASK))
         self.set_register("$hi", (remainder & MASK))
+        return 1
 
-    def instr_and(self, args: list) -> None:
+    def instr_and(self, args: list) -> int:
         """
             bitwise and
             args[0] = destination register
@@ -224,8 +234,9 @@ class Compiler:
         register_2 = self.registers[args[2]].get_value()
 
         self.set_register(args[0], register_1 & register_2)
+        return 1
 
-    def instr_or(self, args: list) -> None:
+    def instr_or(self, args: list) -> int:
         """
             bitwise or
             args[0] = destination register
@@ -242,8 +253,9 @@ class Compiler:
         register_2 = self.registers[args[2]].get_value()
 
         self.set_register(args[0], register_1 | register_2)
+        return 1
 
-    def instr_andi(self, args: list) -> None:
+    def instr_andi(self, args: list) -> int:
         """
             bitwise and immediate
             args[0] = destination register
@@ -256,14 +268,15 @@ class Compiler:
         if args[0] not in self.registers or args[1] not in self.registers:
             raise MipsSyntaxError("Syntax Error: Instruction 'andi' expected a register but received something else", 400)
 
-        if args[2] not in self.registers:
+        if not isInt(args[2]):
             raise MipsSyntaxError("Syntax Error: Instruction 'andi' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
         self.set_register(args[0], register_1 & args[2])
+        return 1
 
-    def instr_ori(self, args: list) -> None:
+    def instr_ori(self, args: list) -> int:
         """
             bitwise or immediate
             args[0] = destination register
@@ -276,13 +289,14 @@ class Compiler:
         if args[0] not in self.registers or args[1] not in self.registers:
             raise MipsSyntaxError("Syntax Error: Instruction 'ori' expected a register but received something else", 400)
 
-        if args[2] not in self.registers:
+        if not isInt(args[2]):
             raise MipsSyntaxError("Syntax Error: Instruction 'ori' expected an integer but received something else", 400)
         register_1 = self.registers[args[1]].get_value()
 
         self.set_register(args[0], register_1 | args[2])
+        return 1
 
-    def instr_sll(self, args: list) -> None:
+    def instr_sll(self, args: list) -> int:
         """
             shift left logical
             args[0] = destination register
@@ -295,14 +309,15 @@ class Compiler:
         if args[0] not in self.registers or args[1] not in self.registers:
             raise MipsSyntaxError("Syntax Error: Instruction 'sll' expected a register but received something else", 400)
 
-        if args[2] not in self.registers:
+        if not isInt(args[2]):
             raise MipsSyntaxError("Syntax Error: Instruction 'sll' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
         self.set_register(args[0], register_1 << args[2])
+        return 1
 
-    def instr_srl(self, args: list) -> None:
+    def instr_srl(self, args: list) -> int:
         """
             shift right logical
             args[0] = destination register
@@ -315,14 +330,15 @@ class Compiler:
         if args[0] not in self.registers or args[1] not in self.registers:
             raise MipsSyntaxError("Syntax Error: Instruction 'srl' expected a register but received something else", 400)
 
-        if args[2] not in self.registers:
+        if not isInt(args[2]):
             raise MipsSyntaxError("Syntax Error: Instruction 'srl' expected an integer but received something else", 400)
         
         register_1 = self.registers[args[1]].get_value()
 
         self.set_register(args[0], register_1 >> args[2])
+        return 1
 
-    def instr_li(self, args: list) -> None:
+    def instr_li(self, args: list) -> int:
         """
             load immediate
             args[0] = destination register
@@ -334,12 +350,13 @@ class Compiler:
         if args[0] not in self.registers:
             raise MipsSyntaxError("Syntax Error: Instruction 'li' expected a register but received something else", 400)
 
-        if args[1] not in self.registers:
+        if not isInt(args[1]):
             raise MipsSyntaxError("Syntax Error: Instruction 'li' expected an integer but received something else", 400)
         
         self.set_register(args[0], args[1])
+        return 1
 
-    def instr_mfhi(self, args: list) -> None:
+    def instr_mfhi(self, args: list) -> int:
         """
             move from high
             args[0] = destination register
@@ -352,8 +369,9 @@ class Compiler:
 
         register_hi = self.registers["$hi"].get_value()
         self.set_register(args[0], register_hi)
+        return 1
 
-    def instr_mflo(self, args: list) -> None:
+    def instr_mflo(self, args: list) -> int:
         """
             move from low
             args[0] = destination register
@@ -366,8 +384,9 @@ class Compiler:
 
         register_lo = self.registers["$lo"].get_value()
         self.set_register(args[0], register_lo)
+        return 1
 
-    def instr_move(self, args: list) -> None:
+    def instr_move(self, args: list) -> int:
         """
             move from register to register
             args[0] = destination register
@@ -380,3 +399,218 @@ class Compiler:
             raise MipsSyntaxError("Syntax Error: Instruction 'move' expected a register but received something else", 400)
 
         self.set_register(args[0], args[1])
+        return 1
+
+    def instr_j(self, args: list) -> int:
+        """
+            change program counter to jump
+            args[0] = amount of lines to jump by
+        """
+        if len(args) != 1:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'j' expects 2 arguments, received {len(args)}", 400)
+
+        if not isInt(args[0]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'j' expected a register but received something else", 400)
+        
+        jump = args[0]
+        program_counter = self.registers["$pc"].get_value()
+
+        if program_counter + jump < 0:
+            jump = 0
+            self.set_register("$pc", -1)
+
+        return jump + 1
+
+    def instr_beq(self, args: list) -> int:
+        """
+            branch if equal to
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'beq' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'beq' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'beq' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 == register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+    def instr_bne(self, args: list) -> int:
+        """
+            branch if not equal to
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'bne' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'bne' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'bne' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 != register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+    def instr_bgt(self, args: list) -> int:
+        """
+            branch if greater than
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'bgt' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'bgt' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'bgt' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 > register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+    def instr_bge(self, args: list) -> int:
+        """
+            branch if greater than or equal to
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'bge' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'bge' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'bge' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 >= register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+    def instr_blt(self, args: list) -> int:
+        """
+            branch if less than
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'blt' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'blt' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'blt' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 < register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+    def instr_ble(self, args: list) -> int:
+        """
+            branch if greater than or equal to
+            args[0] = operand register 1
+            args[1] = operand register 2
+            args[2] = amount of lines to jump by
+        """
+        if len(args) != 3:
+            raise MipsSyntaxError(f"Syntax Error: Instruction 'ble' expects 3 arguments, received {len(args)}", 400)
+
+        if args[0] not in self.registers or args[1] not in self.registers:
+            raise MipsSyntaxError("Syntax Error: Instruction 'ble' expected a register but received something else", 400)
+
+        if not isInt(args[2]):
+            raise MipsSyntaxError("Syntax Error: Instruction 'ble' expected an integer but received something else", 400)
+
+        register_1 = self.registers[args[0]].get_value()
+        register_2 = self.registers[args[1]].get_value()
+
+        if register_1 <= register_2:
+            jump = args[2]
+
+            program_counter = self.registers["$pc"].get_value()
+
+            if program_counter + jump < 0:
+                jump = 0
+                self.set_register("$pc", -1)
+
+            return jump + 1
+
+        return 1
+
+        

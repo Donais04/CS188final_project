@@ -48,8 +48,6 @@ def index():
             compiler_obj.compile(program)
         except MipsSyntaxError as e:
             output = e.message
-        
-        compiler_obj.print_registers()
 
     registers = compiler_obj.get_registers()
 
