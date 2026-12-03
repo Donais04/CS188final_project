@@ -96,6 +96,11 @@ class Database:
             row = cursor.execute("SELECT password FROM users WHERE username = ?",(username,)).fetchone()
             return row[0] if row is not None else None
 
+    def get_user(self, user_id: int):
+            with closing(self.conn.cursor()) as cursor:
+                row = cursor.execute("SELECT * FROM users WHERE id = ?",(user_id,)).fetchone()
+                return row
+
     def get_login_info(self, username: str):
         """Return the row for this user, or None if there is no such user."""
         with closing(self.conn.cursor()) as cursor:

@@ -4,6 +4,11 @@
     src: url("../Ldfcomicsans.ttf");
 }
 
+@font-face {
+    font-family: 'papyrus';
+    src: url("../Papyrus-Font.ttf");
+}
+
 .workspace {
     display: grid;
     grid-template-columns: 195px minmax(0, 1fr) 360px;
@@ -155,7 +160,7 @@ width: 100%;
 }
 
 .ad-section:hover {
-    transform: scale(1.2);
+    transform: scale(1.05);
 }
 
 .joke {
