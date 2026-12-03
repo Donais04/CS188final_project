@@ -16,7 +16,7 @@ CONNECTION_STRING_VARIABLE = "AZURE_SQL_CONNECTIONSTRING"
 # ---------------------------------------------------------------------------
 
 MAX_USERNAME_LENGTH = 20
-MIN_PASSWORD_LENGTH = 8
+MIN_PASSWORD_LENGTH = 4
 
 # These match the patterns in auth.js. We check on the server too, because
 # anyone can skip our JavaScript and send a request straight to /register

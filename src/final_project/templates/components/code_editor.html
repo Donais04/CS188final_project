@@ -8,10 +8,12 @@
         <textarea
             name="mips_code"
             class="form-control"
+            id="mips_code"
             rows="15"
             placeholder="Write code here..."
+            type="text"
             
-        ></textarea>
+        >{{ code }}</textarea>
 
         <div class="bottomToolbar">
             
@@ -21,9 +23,14 @@
             </button>
             <div class = "space1"></div> 
 
-            <button class="button">
+            <button onclick="copy()" class="button" type="button">
                 Copy
             </button>
+
+            <script>function copy() { 
+            copytext = document.getElementById("mips_code").select();
+            navigator.clipboard.writeText(document.getElementById("mips_code").value);
+            }</script>
 
         </div>
 
