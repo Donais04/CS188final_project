@@ -516,8 +516,9 @@ border-radius: 8px;
 .projectCards {
     width: 100%;
     min-height: 410px;
+  
 
-    padding: 17px;
+    padding: 10px;
     box-sizing: border-box;
 border-radius: 8px;
 border: 0.5px solid #000;
@@ -531,7 +532,7 @@ border: 0.5px solid #000;
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 35px 40px;
+    gap: 20px 40px;
     align-items: center;
 }
 
@@ -541,6 +542,7 @@ border: 0.5px solid #000;
     height: 96px;
 border-radius: 8px;
 border: 0.5px solid #000;
+  min-width: 100px;
 
     border-radius: 5px;
     background: white;
