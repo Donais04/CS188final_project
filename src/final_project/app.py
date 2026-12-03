@@ -52,9 +52,9 @@ def index():
     # program = "li $t0 10\nsll $t1 $t0 1\nsrl $t2 $t0 1"
 
     if program:
-        compiler_obj.print_registers()
+        #compiler_obj.print_registers()
         compiler_obj.compile(program)
-        compiler_obj.print_registers()
+        #compiler_obj.print_registers()
 
     registers = compiler_obj.get_registers()
 
@@ -82,14 +82,13 @@ def index():
 def loginScreen():
     return render_template("loginScreen.html")
 
-def accountScreen():
-    return render_template("accountScreen.html")
+
 
 
 
 @login_required
-def account():
-    return render_template("account.html")
+def accountScreen():
+    return render_template("accountScreen.html")
 
 def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)

@@ -135,6 +135,7 @@ async function submitRegisterForm(event) {
 
 	alert("Registration successful! Welcome, " + reply.result.displayName);
 	hideModal("registerModal");
+	window.location.assign("/");
 }
 
 
@@ -155,7 +156,7 @@ async function submitLoginForm(event) {
 		alert("Login failed: " + reply.result.message);
 		return;
 	}
-	window.location.assign("accountScreen");
+	window.location.assign("/");
 
 	//alert(reply.result.message);
 	//hideModal("loginModal");

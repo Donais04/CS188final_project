@@ -106,7 +106,6 @@ def inject_current_user() -> dict:
     """Make `current_user` available in every template."""
     try:
         a = get_db().get_files_by_user(g.get("current_user").id)
-        print("a", a)
         if a:
             return {"current_user": g.get("current_user"), "user_files": a, "joke": requests.get("https://jokeapi.adamxu.net/").json()}
     except:

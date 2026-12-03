@@ -95,13 +95,12 @@ class Register(Resource):
         if not db.add_user(username, hashed_password, display_name):
             return {"message": "Username already exists"}, 400
 
-        #session_id = db.create_session(db.get_login_info(username)["id"])
-        #response = make_response({"message": f"Welcome, {display_name}!"},200,)
-        #set_session_cookie(response, session_id)
+        id = db.get_login_info(username)["id"]
+        session_id = db.create_session(id)
+        response = make_response({"message": "User created successfully", "displayName": display_name}, 201)
+        set_session_cookie(response, session_id)
 
-        
-
-        return {"message": "User created successfully", "displayName": display_name}, 201
+        return response
 
 class Login(Resource):
     def post(self):
@@ -113,9 +112,7 @@ class Login(Resource):
 
         username = data["username"]
         password = data["password"]
-        print(f"username: {username}, password: {password}")
         login_info = get_db().get_login_info(username)
-        print(f"login_info: {login_info}")
         if not login_info or not check_password_hash(login_info["password"], password):
             return {"message": BAD_LOGIN_MESSAGE}, 401
         #get_db().update_last_login(username)
@@ -147,11 +144,9 @@ class setPFP(Resource):
         
         missing_field = find_missing_field(data, ("link",))
         if missing_field is not None:
-            print("134")
             return {"message": f"Missing required field: {missing_field}"}, 400
 
         link = data["link"]
-        print(f"link: {link}")
         if not get_db().set_profile_pic(link):
             return {"message": "error"}, 401
         return {"message": "good"}, 200
@@ -196,7 +191,6 @@ class Save(Resource):
             otherNames.append(i.file_name)
         fileName = request.args.get("name")
         fileContents = request.args.get("contents")
-        print(files)
         if files and fileName in otherNames: # type: ignore
             if not(get_db().modify_file(user.id,fileName,fileContents)): # type: ignore
                 response = make_response({"message": "Something happened"}, 400)
