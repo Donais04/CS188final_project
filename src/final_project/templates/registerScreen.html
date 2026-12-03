@@ -6,7 +6,10 @@
 {% block content %}
 
 <div class="loginWorkspace">
-
+        <a href="{{ url_for('loginScreen') }}" class="back-button">
+    <i class="bi bi-arrow-left"></i>
+    Back
+</a>
     <div class="loginBox">
 
         <h1>Create Account</h1>
@@ -20,8 +23,7 @@
                     id="email"
                     name="email"
                     class="textboxLogin"
-                    required
-                >
+                    required>
             </div>
 
             <div class="loginField">

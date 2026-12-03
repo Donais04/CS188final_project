@@ -14,7 +14,7 @@
 
 
 .sidebar {
-    border-radius: 6px;
+    border-radius: 8px;
     border: .5px solid #000;
     background: #fff;
     padding: 20px;
@@ -175,7 +175,7 @@ width: 100%;
 
 .main-workspace {
      border: .5px solid #000;
-    border-radius: 6px;
+    border-radius: 8px;
     background: #B3B3B3;
     padding: 15px;
 
@@ -217,8 +217,8 @@ width: 100%;
     width: 144.3px;
     height: 36.4px;
     border-radius: 8px;
-border: 0.5px solid #000;
-background: rgba(255, 255, 255, 0.92);
+    border: 0.5px solid #000;
+    background: rgba(255, 255, 255, 0.92);
 
 
 }
@@ -259,7 +259,7 @@ padding-top: 15px;
     padding: 25px;
 
     border: 1px solid #888;
-    border-radius: 6px;
+    border-radius: 8px;
 
     font-family: monospace;
     font-size: 16px;
@@ -273,7 +273,7 @@ padding-top: 15px;
 
     background: white;
     border: 1px solid #888;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 12px;
 }
 
@@ -407,7 +407,7 @@ border-radius: 8px;
 
     background: white;
     border: 1px solid #aaa;
-    border-radius: 6px;
+    border-radius: 8px;
     box-sizing: border-box;
 }
 
@@ -481,7 +481,7 @@ border-radius: 8px;
 border: 0.5px solid #000;
 
     background: #B3B3B3;
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 
@@ -523,7 +523,7 @@ border: 0.5px solid #000;
     border-radius: 8px;
 border: 0.5px solid #000;
 
-    border-radius: 6px;
+    border-radius: 8px;
     background: white;
 
     font-size: 24px;
@@ -544,7 +544,7 @@ border: 0.5px solid #000;
     box-sizing: border-box;
 
     border: 1px solid #aaa;
-    border-radius: 6px;
+    border-radius: 8px;
     background: white;
 }
 
@@ -607,7 +607,7 @@ border: 0.5px solid #000;
     font-size: 15px;
 
     border: 1px solid #999;
-    border-radius: 6px;
+    border-radius: 8px;
     background: white;
 
     transition: background 0.2s;
