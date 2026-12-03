@@ -7,18 +7,18 @@ from dotenv import find_dotenv, load_dotenv
 # from final_project._constants import SECRET_ENV_FILE
 # from final_project.sessions import login_required
 from flask import Flask, render_template, request  #, g, json, Response, abort
-#from flask_restful import Api
 
+#from flask_restful import Api
 from final_project.__constants import SECRET_ENV_FILE
 from final_project.auth import setup_auth
 from final_project.compiler import Compiler
+from final_project.customSyntaxError import MipsSyntaxError
 
 #from final_project.db import Database
 #from flask_bcrypt import Bcrypt
 #import datetime #for storing timestamps of messages and fronts
-from final_project.db import setup_for_app, get_db
+from final_project.db import get_db, setup_for_app
 from final_project.sessions import login_required, setup_sessions
-from final_project.customSyntaxError import MipsSyntaxError
 
 
 def create_app(dbName = "testing.db"):
@@ -89,6 +89,8 @@ def loginScreen():
 
 
 
+def registerScreen():
+    return render_template("registerScreen.html")
 
 @login_required
 def accountScreen():
@@ -98,6 +100,8 @@ def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)
     app.route("/loginScreen")(loginScreen)
     app.route("/accountScreen")(accountScreen)
+
+    app.route("/registerScreen")(registerScreen)
 
 
 def run_app(debug: bool = True) -> None:
