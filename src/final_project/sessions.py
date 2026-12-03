@@ -13,6 +13,7 @@ import functools
 import hashlib
 import hmac
 import os
+import requests
 
 from flask import Flask, Response, g, redirect, request, url_for
 
@@ -103,7 +104,14 @@ def load_current_user() -> None:
 
 def inject_current_user() -> dict:
     """Make `current_user` available in every template."""
-    return {"current_user": g.get("current_user")}
+    try:
+        a = get_db().get_files_by_user(g.get("current_user").id)
+        print("a", a)
+        if a:
+            return {"current_user": g.get("current_user"), "user_files": a, "joke": requests.get("https://jokeapi.adamxu.net/").json()}
+    except:
+        var = 1
+    return {"current_user": g.get("current_user"), "joke": requests.get("https://jokeapi.adamxu.net/").json()}
 
 
 def login_required(view):

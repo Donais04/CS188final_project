@@ -97,6 +97,7 @@ async function postJson(url, data) {
 
 // Runs when the register form is submitted.
 async function submitRegisterForm(event) {
+	console.log("submitRegEvent");
 	// Without this, the browser would submit the form itself and reload the page,
 	// and our code below would never get to send the request.
 	event.preventDefault();
@@ -154,7 +155,7 @@ async function submitLoginForm(event) {
 		alert("Login failed: " + reply.result.message);
 		return;
 	}
-	window.location.assign("account");
+	window.location.assign("accountScreen");
 
 	//alert(reply.result.message);
 	//hideModal("loginModal");
@@ -206,11 +207,22 @@ function resetModalForms(event) {
 	}
 }
 
+async function save() {
+	const reply = await postJson("/save?name="+document.getElementById("nameProgram").value+"&contents="+document.getElementById("mips_code").value.replace(/\n/g,";"), {});
+	if (reply === null || !reply.response.ok) {
+		alert("Save failed: " + reply.result.message);
+		return;
+	}
+	alert("yippee.");
+}
+
+
 // Connect our functions to the elements on the page.
 function attachEventListeners() {
 	// ?. means "only call addEventListener if the element exists". Every page
 	// includes this script, but a page might not have every form on it.
 	document.getElementById("registerForm")?.addEventListener("submit", submitRegisterForm);
+	document.getElementById("saveButt")?.addEventListener("click", save);
 	document.getElementById("loginForm")?.addEventListener("submit", submitLoginForm);
 	document.getElementById("logoutButton")?.addEventListener("click", logout);
 	document.getElementById("fullLogout")?.addEventListener("click", fullLogout);
