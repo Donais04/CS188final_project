@@ -67,6 +67,8 @@ class Compiler:
             "beq": self.instr_beq, "bne": self.instr_bne
         }
 
+        num_of_instructions_ran = 0
+
         # for every line of code, perform its action then increment register $pc
         while self.registers["$pc"].get_value() < len(program_list):
             args = program_list[self.registers["$pc"].get_value()].copy()
@@ -78,6 +80,10 @@ class Compiler:
                 raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Unknown instruction '{program_list[self.registers["$pc"].get_value()][0]}'", 400)
             # increments register $pc to move onto the next instruction by "jump" which is always 1 except when from jump or branch statements
             self.set_register("$pc", self.registers["$pc"].get_value() + jump)
+
+            num_of_instructions_ran += 1
+            if num_of_instructions_ran > 50000:
+                raise MipsSyntaxError("Timeout Error: Over 50,000 instructions ran at once. Be sure there are no infinite loops",400)
 
 
     def instr_add(self, args: list) -> int:
