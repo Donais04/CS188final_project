@@ -67,6 +67,8 @@ class Compiler:
             "beq": self.instr_beq, "bne": self.instr_bne
         }
 
+        num_of_instructions_ran = 0
+
         while self.registers["$pc"].get_value() < len(program_list):
             args = program_list[self.registers["$pc"].get_value()].copy()
             args.pop(0)
@@ -75,6 +77,10 @@ class Compiler:
             except KeyError:
                 raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Unknown instruction '{program_list[self.registers["$pc"].get_value()][0]}'", 400)
             self.set_register("$pc", self.registers["$pc"].get_value() + jump)
+
+            num_of_instructions_ran += 1
+            if num_of_instructions_ran > 50000:
+                raise MipsSyntaxError("Timeout Error: Over 50,000 instructions ran at once. Be sure there are no infinite loops",400)
 
 
     def instr_add(self, args: list) -> int:
