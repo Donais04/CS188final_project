@@ -67,13 +67,16 @@ class Compiler:
             "beq": self.instr_beq, "bne": self.instr_bne
         }
 
+        # for every line of code, perform its action then increment register $pc
         while self.registers["$pc"].get_value() < len(program_list):
             args = program_list[self.registers["$pc"].get_value()].copy()
             args.pop(0)
             try:
+                # check to see what instruction we have to perform, then run the instruction
                 jump = instruction_dictionary[program_list[self.registers["$pc"].get_value()][0]](args)
             except KeyError:
                 raise MipsSyntaxError(f"Syntax Error, line {self.registers["$pc"].get_value() + 1}: Unknown instruction '{program_list[self.registers["$pc"].get_value()][0]}'", 400)
+            # increments register $pc to move onto the next instruction by "jump" which is always 1 except when from jump or branch statements
             self.set_register("$pc", self.registers["$pc"].get_value() + jump)
 
 
