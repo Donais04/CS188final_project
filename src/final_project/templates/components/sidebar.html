@@ -10,23 +10,41 @@
             <i class="bi bi-person-circle"></i>
         </div>
 
-        <span class="profile-name">NAME</span>
+        {% if current_user %}
+        <span class="profile-name">{{ current_user.displayname }}</span>
         <span class="T">Projects</span>
+        {% else %}
+        <span class="profile-name">Guest</span>
+        {% endif %}
 
     </a>
     </div>
     <div class = "space"></div>
-    <button class="loginButton">
+    {% include "components/register_modal.html" %}
+    {% include "components/login_modal.html" %}
+    
+    {% if current_user %}
+        <button type="loginButton" id="logoutButton" class="btn btn-outline-danger btn-sm">Log out</button>
+    {% else %}
+    <button class="loginButton" data-bs-toggle="modal" data-bs-target="#loginModal">
         Login
     </button>
+    <button class="loginButton" data-bs-toggle="modal" data-bs-target="#registerModal">
+        Register
+    </button>
+    {% endif %}
 
 
 
-
-    <div class="ad-section">
-            <span>Advertisement</span>
-            <p>Ads will go here</p>
-        </div>
+    
+    <section id="yay" class="ad-section" 
+        onclick="document.getElementById('q').style = 'display: none;';document.getElementById('a').style = 'display: block;';">
+      
+        <button onclick="document.getElementById('yay').style = 'display: none;'"type="button" class="dismiss-ad" aria-label="Dismiss ad">x</button>
+    
+    <p id="q" class="joke">{{ joke['q'] }}</p>
+        <p id="a" class="joke" style="display: none;">{{ joke['a'] }}</p>
+    </section>
     
     
 

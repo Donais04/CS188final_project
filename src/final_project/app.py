@@ -8,16 +8,17 @@ from dotenv import find_dotenv, load_dotenv
 # from final_project.sessions import login_required
 from flask import Flask, render_template, request  #, g, json, Response, abort
 
+#from flask_restful import Api
 from final_project.__constants import SECRET_ENV_FILE
 from final_project.auth import setup_auth
 from final_project.compiler import Compiler
+from final_project.customSyntaxError import MipsSyntaxError
 
 #from final_project.db import Database
 #from flask_bcrypt import Bcrypt
 #import datetime #for storing timestamps of messages and fronts
-from final_project.db import setup_for_app
+from final_project.db import get_db, setup_for_app
 from final_project.sessions import login_required, setup_sessions
-from final_project.customSyntaxError import MipsSyntaxError
 
 
 def create_app(dbName = "testing.db"):
@@ -31,9 +32,19 @@ def create_app(dbName = "testing.db"):
 
 
 def index():
+    try:
+        id = request.args.get("file_id")
+        file = get_db().get_file_by_id(int(id))# type: ignore
+        code = file.contents.replace(";","\n")# type: ignore
+        name = file.file_name# type: ignore
+    except:
+        code = ""
+        name = ""
     compiler_obj = Compiler()
     program = request.form.get("mips_code")
-    print(repr(program))
+    if program:
+        code = program
+    #print(repr(program))
     # sample programs
     # program = "li $t0 10\nli $t1 5\nmul $t2 $t0 $t1\nmult $t0 $t1"
     # program = "li $t0 4294967295\nli $t1 2\nmult $t0 $t1"
@@ -69,25 +80,29 @@ def index():
                             reg_gp = registers["$gp"].get_value(), reg_sp = registers["$sp"].get_value(),
                             reg_fp = registers["$fp"].get_value(), reg_ra = registers["$ra"].get_value(),
                             reg_pc = registers["$pc"].get_value(), reg_hi = registers["$hi"].get_value(),
-                            reg_lo = registers["$lo"].get_value()
+                            reg_lo = registers["$lo"].get_value(), code = code, name=name
                             )
 
 def loginScreen():
     return render_template("loginScreen.html")
 
-def accountScreen():
-    return render_template("accountScreen.html")
 
+
+
+def registerScreen():
+    return render_template("registerScreen.html")
 
 @login_required
-def account():
-    return render_template("account.html")
+def accountScreen():
+    return render_template("accountScreen.html")
 
 def setup_routes(app):
     app.route("/", methods = ["GET", "POST"])(index)
     app.route("/loginScreen")(loginScreen)
     app.route("/accountScreen")(accountScreen)
-    app.route("/account")(account)
+
+    app.route("/registerScreen")(registerScreen)
+
 
 def run_app(debug: bool = True) -> None:
     app = create_app()
