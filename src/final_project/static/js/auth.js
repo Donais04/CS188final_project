@@ -252,9 +252,6 @@ function attachEventListeners() {
 // loaded by the time this script runs, run it right away. Otherwise, wait for
 // the DOMContentLoaded event.
 function onReady(callback) {
-	if (Math.random() * 100 > 20) {
-		$('body').css({'font-family' : 'papyrus'});
-	}
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", callback);
 	} else {
